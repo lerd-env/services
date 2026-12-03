@@ -146,7 +146,7 @@ New services and version bumps are welcome — this store is only as good as the
 
 1. Fork this repo
 2. Add or update `services/<name>.yaml`
-3. Optionally add the service's own mark as `services/<name>.svg` (see below), then run `python3 .github/scripts/readme_logos.py` to draw its tile for this README
+3. Optionally add the service's own mark as `services/<name>.svg` (see below), then run `python3 .github/scripts/readme_logos.py` to draw its tile, which CI checks whether or not there is a mark
 4. Add or update the matching entry in `services/index.json` (name, label, description, and optionally family, dashboard, depends_on)
 5. Open a pull request
 
@@ -261,7 +261,7 @@ A family is the other way round. Every member of one is that engine, so they all
 carry its mark and its colour: pgvector and TimescaleDB are Postgres, and both
 draw the Postgres elephant in Postgres blue rather than a mark of their own.
 
-The coloured tiles in this README are not the marks themselves. `.github/scripts/readme_logos.py` paints each mark in its declared colour on a white tile, so GitHub shows it in either theme, and a service without one gets the lerd glyph its `icon` names in its category's tint, from copies kept in `.github/glyphs/`. The six services built into lerd are listed too, from the marks and colours mirrored in `.github/builtin/`. It writes the result to `.github/logos/`; run it again whenever a service, its mark or its colour changes.
+The coloured tiles in this README are not the marks themselves. `.github/scripts/readme_logos.py` paints each mark in its declared colour on a white tile, so GitHub shows it in either theme, and a service without one gets the lerd glyph its `icon` names in its category's tint, from copies kept in `.github/glyphs/`. The six services built into lerd are listed too, from the marks and colours mirrored in `.github/builtin/`. It writes the result to `.github/logos/`, plus every tile in one `.github/logos.svg` that lerd's own README shows; run it again whenever a service, its mark or its colour changes, or CI flags the logos as stale.
 
 See the [service presets documentation](https://lerd.sh/usage/service-presets) for the full schema reference and every available field.
 

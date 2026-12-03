@@ -77,11 +77,38 @@ def render(entry: dict) -> str:
     return TILE.format(inset=12, size=40, viewbox=viewbox, attrs=attrs, body=body.replace("currentColor", color))
 
 
+# One image of every tile, which lerd's own README embeds by URL so it lists
+# the store without a commit of its own whenever a tile is added.
+STRIP_COLUMNS = 17
+CELL = 74  # a 64 tile plus the gap to the next
+
+
+def strip(tiles: list[str]) -> str:
+    # Variants drawing the same tile (Postgres and its extensions) show once.
+    tiles = list(dict.fromkeys(tiles))
+    if not tiles:
+        sys.exit("no tiles to put in .github/logos.svg")
+    rows = [tiles[i:i + STRIP_COLUMNS] for i in range(0, len(tiles), STRIP_COLUMNS)]
+    width = min(len(tiles), STRIP_COLUMNS) * CELL - 10
+    height = len(rows) * CELL - 10
+    out = []
+    for r, row in enumerate(rows):
+        left = (width - (len(row) * CELL - 10)) // 2
+        for c, tile in enumerate(row):
+            placed = f'<svg x="{left + c * CELL}" y="{r * CELL}" width="64" height="64" viewBox="0 0 64 64"'
+            out.append(tile.strip().replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"', placed, 1))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">' + "".join(out) + "</svg>\n"
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
+    tiles = []
     for entry in services():
-        (OUT / f"{entry['name']}.svg").write_text(render(entry))
+        tiles.append(render(entry))
+        (OUT / f"{entry['name']}.svg").write_text(tiles[-1])
         print(f"wrote .github/logos/{entry['name']}.svg")
+    (ROOT / ".github" / "logos.svg").write_text(strip(tiles))
+    print("wrote .github/logos.svg")
 
 
 if __name__ == "__main__":
