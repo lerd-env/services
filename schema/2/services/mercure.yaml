@@ -1,7 +1,9 @@
 name: mercure
 label: "Mercure"
-image: docker.io/dunglas/mercure:v0.24.2
+image: docker.io/dunglas/mercure:v1.1.8
 update_strategy: minor
+# The hub keeps no data, so moving an install off 0.x needs no migration.
+allow_major_upgrade: true
 description: Mercure hub for server-sent events, the Symfony realtime transport
 ports:
 - 3001:80
@@ -9,14 +11,34 @@ environment:
   SERVER_NAME: :80
   MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
   MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+# An installed hub keeps its image but takes this file from the store, so it has
+# to parse on 0.x and 1.x alike. Compatibility mode 7 is the one both accept, and
+# on 1.x it takes 0.x tokens beside mercure-bundle 0.7's. 0.x ignores debugger.
 files:
 - target: /etc/caddy/Caddyfile
-  content: "{\n\t{$GLOBAL_OPTIONS}\n}\n\n{$CADDY_EXTRA_CONFIG}\n\n{$SERVER_NAME:localhost}\
-    \ {\n\tencode zstd gzip\n\n\tmercure {\n\t\tpublisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY}\n\
-    \t\tsubscriber_jwt {env.MERCURE_SUBSCRIBER_JWT_KEY}\n\t\tanonymous\n\t\tcors_origins\
-    \ *\n\t\tdemo\n\t}\n\n\trespond /healthz 200\n\trespond \"Mercure hub, run by\
-    \ lerd\" 200\n}\n"
-dashboard: http://localhost:3001/.well-known/mercure/ui/
+  content: |
+    {
+    	{$GLOBAL_OPTIONS}
+    }
+
+    {$CADDY_EXTRA_CONFIG}
+
+    {$SERVER_NAME:localhost} {
+    	encode zstd gzip
+
+    	mercure {
+    		publisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY}
+    		subscriber_jwt {env.MERCURE_SUBSCRIBER_JWT_KEY}
+    		protocol_version_compatibility 7
+    		anonymous
+    		cors_origins *
+    		debugger
+    	}
+
+    	respond /healthz 200
+    	respond "Mercure hub, run by lerd" 200
+    }
+dashboard: http://localhost:3001/.well-known/mercure/debug/
 dashboard_proxy_strip: true
 env_vars:
 - MERCURE_URL=http://lerd-mercure/.well-known/mercure
