@@ -168,7 +168,7 @@
       "name": "mercure",
       "label": "Mercure",
       "description": "Mercure hub for server-sent events, the Symfony realtime transport",
-      "image": "docker.io/dunglas/mercure:v0.24.2",
+      "image": "docker.io/dunglas/mercure:v1.1.8",
       "category": "messaging",
       "icon": "broadcast",
       "color": "#2ab3d7"

@@ -1,7 +1,8 @@
 name: mercure
 label: Mercure
-image: docker.io/dunglas/mercure:v0.24.2
+image: docker.io/dunglas/mercure:v1.1.8
 update_strategy: minor
+allow_major_upgrade: true
 description: Mercure hub for server-sent events, the Symfony realtime transport
 ports:
 - 3001:80
@@ -13,9 +14,9 @@ files:
 - target: /etc/caddy/Caddyfile
   content: "{\n\t{$GLOBAL_OPTIONS}\n}\n\n{$CADDY_EXTRA_CONFIG}\n\n{$SERVER_NAME:localhost}\
     \ {\n\tencode zstd gzip\n\n\tmercure {\n\t\tpublisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY}\n\
-    \t\tsubscriber_jwt {env.MERCURE_SUBSCRIBER_JWT_KEY}\n\t\tanonymous\n\t\tcors_origins\
-    \ *\n\t\tdemo\n\t}\n\n\trespond /healthz 200\n\trespond \"Mercure hub, run by\
-    \ lerd\" 200\n}\n"
+    \t\tsubscriber_jwt {env.MERCURE_SUBSCRIBER_JWT_KEY}\n\t\tprotocol_version_compatibility\
+    \ 7\n\t\tanonymous\n\t\tcors_origins *\n\t\tdebugger\n\t}\n\n\trespond /healthz\
+    \ 200\n\trespond \"Mercure hub, run by lerd\" 200\n}\n"
 env_vars:
 - MERCURE_URL=http://lerd-mercure/.well-known/mercure
 - MERCURE_PUBLIC_URL=http://localhost:3001/.well-known/mercure

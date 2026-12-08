@@ -214,8 +214,8 @@
       "name": "mercure",
       "label": "Mercure",
       "description": "Mercure hub for server-sent events, the Symfony realtime transport",
-      "dashboard": "http://localhost:3001/.well-known/mercure/ui/",
-      "image": "docker.io/dunglas/mercure:v0.24.2",
+      "dashboard": "http://localhost:3001/.well-known/mercure/debug/",
+      "image": "docker.io/dunglas/mercure:v1.1.8",
       "category": "messaging",
       "icon": "broadcast",
       "color": "#2ab3d7"
