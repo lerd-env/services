@@ -7,8 +7,12 @@ family: typesense
 stop_timeout: 30
 image: docker.io/typesense/typesense:30.2
 # typesense-server refuses to boot without --api-key and --data-dir, and the
-# image entrypoint takes them as flags rather than env vars.
-exec: --data-dir /data --api-key=lerd --enable-cors
+# image entrypoint takes them as flags rather than env vars. The peering address
+# is pinned because the container's own changes on every start, and a node that
+# finds another one in its saved state waits ten seconds before it serves.
+exec: --data-dir /data --api-key=lerd --enable-cors --peering-address=127.0.0.1
+# It accepts connections a few seconds before it serves.
+ready_path: /health
 ports:
   - "8108:8108"
 data_dir: /data
