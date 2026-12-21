@@ -1,6 +1,7 @@
 name: kafka
 label: "Kafka"
-image: docker.io/apache/kafka:4.3.1
+image: docker.io/apache/kafka:4.4.0
+update_strategy: minor
 description: Apache Kafka event streaming broker
 ports:
   - "9092:9092"
