@@ -48,6 +48,12 @@
           "label": "26.10",
           "image": "docker.io/library/clickhouse:26.10",
           "host_port": 8123
+        },
+        {
+          "tag": "26.11",
+          "label": "26.11",
+          "image": "docker.io/library/clickhouse:26.11",
+          "host_port": 8123
         }
       ],
       "default_version": "26.3"
@@ -71,6 +77,12 @@
           "tag": "9",
           "label": "9",
           "image": "docker.elastic.co/elasticsearch/elasticsearch:9.5.6",
+          "host_port": 9200
+        },
+        {
+          "tag": "9.6",
+          "label": "9.6",
+          "image": "docker.elastic.co/elasticsearch/elasticsearch:9.6.0",
           "host_port": 9200
         }
       ],
@@ -118,7 +130,7 @@
       "name": "kafka",
       "label": "Kafka",
       "description": "Apache Kafka event streaming broker",
-      "image": "docker.io/apache/kafka:4.3.1",
+      "image": "docker.io/apache/kafka:4.4.0",
       "category": "messaging",
       "icon": "queue",
       "color": "#231f20"
