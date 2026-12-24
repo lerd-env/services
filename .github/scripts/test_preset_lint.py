@@ -66,6 +66,10 @@ def main():
     stateless = {k: v for k, v in CLEAN.items() if k != "data_dir"}
     assert lint({**stateless, "image": "docker.io/acme/queue:latest"}) == []
     assert lint({**CLEAN, "image": "docker.io/acme/queue@sha256:" + "a" * 64}) == []
+    # Rolling is declared, so it may float; any other strategy still may not.
+    floating = {**CLEAN, "image": "docker.io/acme/queue:latest"}
+    assert lint({**floating, "update_strategy": "rolling"}) == []
+    expect({**floating, "update_strategy": "minor"}, "floats")
     print("preset lint checks passed.")
 
 
