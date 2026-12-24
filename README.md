@@ -150,7 +150,7 @@ New services and version bumps are welcome — this store is only as good as the
 4. Add or update the matching entry in `services/index.json` (name, label, description, and optionally family, dashboard, depends_on)
 5. Open a pull request
 
-Keep images pinned to a specific tag or a `track_latest` family; avoid `:latest` for anything that stores data.
+Keep images pinned to a specific tag or a `track_latest` family; avoid `:latest` for anything that stores data, unless the preset declares `update_strategy: rolling`.
 
 `.github/scripts/preset_lint.py` checks every pull request for what makes a preset complete: a `label`, a file named after `name`, a plain hex `color`, no `.test` domain written into `env_vars` or `dashboard` (write the container or localhost URL, which `lerd env` points at the service's domain once it has one), a pinned image on any preset with a `data_dir`, and an `index.json` entry that says what its preset says. Run it before opening one.
 
@@ -261,7 +261,7 @@ A family is the other way round. Every member of one is that engine, so they all
 carry its mark and its colour: pgvector and TimescaleDB are Postgres, and both
 draw the Postgres elephant in Postgres blue rather than a mark of their own.
 
-The coloured tiles in this README are not the marks themselves. `.github/scripts/readme_logos.py` paints each mark in its declared colour on a white tile, so GitHub shows it in either theme, and a service without one gets the lerd glyph its `icon` names in its category's tint, from copies kept in `.github/glyphs/`. The six services built into lerd are listed too, from the marks and colours mirrored in `.github/builtin/`. It writes the result to `.github/logos/`, plus every tile in one `.github/logos.svg` that lerd's own README shows; run it again whenever a service, its mark or its colour changes, or CI flags the logos as stale.
+The coloured tiles in this README are not the marks themselves. `.github/scripts/readme_logos.py` paints each mark in its declared colour on a white tile, so GitHub shows it in either theme, and a service without one gets the lerd glyph its `icon` names in its category's tint, from copies kept in `.github/glyphs/`. It writes the result to `.github/logos/`, plus every tile in one `.github/logos.svg` that lerd's own README shows; run it again whenever a service, its mark or its colour changes, or CI flags the logos as stale.
 
 See the [service presets documentation](https://lerd.sh/usage/service-presets) for the full schema reference and every available field.
 

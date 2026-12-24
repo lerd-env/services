@@ -1,0 +1,119 @@
+name: mysql
+label: "MySQL"
+default: true
+update_strategy: minor
+track_latest: true
+description: MySQL database
+family: mysql
+default_version: "8.4"
+init: true
+# InnoDB flushes the buffer pool on a clean shutdown; killed part-way through,
+# the next start recovers from the redo log instead.
+stop_timeout: 60
+versions:
+  - tag: "9.7"
+    label: "9.7 LTS"
+    image: docker.io/library/mysql:9.7
+    host_port: 3306
+  - tag: "8.4"
+    label: "8.4 LTS (default)"
+    image: docker.io/library/mysql:8.4
+    canonical: true
+    host_port: 3306
+  - tag: "5.7"
+    label: "5.7"
+    image: docker.io/library/mysql:5.7
+    host_port: 3306
+ports:
+  - "{{host_port}}:3306"
+# Ubuntu's AppArmor profile attaches by path to /usr/sbin/mysqld, so the entrypoint
+# runs a copy first on PATH. On Apple's runtime mysqld runs as the host user, the
+# copy fails, and with no AppArmor there the original binary is fine.
+exec: sh -c "cp -f /usr/sbin/mysqld /usr/local/sbin/mysqld 2>/dev/null; exec docker-entrypoint.sh mysqld --basedir=/usr"
+data_dir: /var/lib/mysql
+environment:
+  MYSQL_ROOT_PASSWORD: lerd
+  MYSQL_DATABASE: lerd
+env_vars:
+  - DB_CONNECTION=mysql
+  - DB_HOST=lerd-{{name}}
+  - DB_PORT=3306
+  - DB_DATABASE=lerd
+  - DB_USERNAME=root
+  - DB_PASSWORD=lerd
+connection_url: mysql://root:lerd@127.0.0.1:{{host_port}}/lerd
+client_shims:
+  - mysql
+  - mysqldump
+files:
+  - target: /etc/mysql/conf.d/lerd.cnf
+    content: |
+      [mysqld]
+      character-set-server=utf8mb4
+      collation-server=utf8mb4_unicode_ci
+      max_allowed_packet=256M
+      innodb_file_per_table=ON
+      innodb_strict_mode=OFF
+      loose-innodb_default_row_format=DYNAMIC
+      loose-mysql-native-password=ON
+      loose-restrict-fk-on-non-standard-key=OFF
+      # Nothing local replicates or replays the binary log, which otherwise
+      # keeps every write for 30 days and grows to tens of gigabytes.
+      skip-log-bin
+category: databases
+icon: database
+color: "#4479a1"
+introspect:
+  entities:
+    - kind: databases
+      format: sql
+      list: >
+        $(command -v mysql || command -v mariadb) -h 127.0.0.1 -uroot -sN -e
+        "SELECT s.SCHEMA_NAME, COALESCE(SUM(t.DATA_LENGTH + t.INDEX_LENGTH), 0)
+        FROM information_schema.SCHEMATA s
+        LEFT JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = s.SCHEMA_NAME
+        WHERE s.SCHEMA_NAME NOT IN ('information_schema', 'performance_schema', 'mysql', 'sys')
+        GROUP BY s.SCHEMA_NAME ORDER BY s.SCHEMA_NAME"
+      columns:
+        - key: size
+          label: Size
+          format: bytes
+      actions:
+        create: >
+          $(command -v mysql || command -v mariadb) -h 127.0.0.1 -uroot -e
+          'CREATE DATABASE IF NOT EXISTS `{{name}}`;'
+        drop:
+          exec: >
+            $(command -v mysql || command -v mariadb) -h 127.0.0.1 -uroot -e
+            'DROP DATABASE IF EXISTS `{{name}}`;'
+          destructive: true
+        export:
+          exec: >
+            $(command -v mysqldump || command -v mariadb-dump) -h 127.0.0.1 -uroot
+            --single-transaction --quick --no-tablespaces --routines --triggers --events
+            --set-gtid-purged=OFF {{name}}
+          filename: "{{name}}.sql"
+        # A dump taken with GTIDs on (9.7's default) names a purged set that
+        # overlaps the server's own, and the load stops there. Older dumps
+        # still carry it, so it is stripped here as well as left out above.
+        import: >
+          sed -e '/^SET @@GLOBAL.GTID_PURGED/{' -e ':a' -e '/;[[:space:]]*$/!{' -e 'N' -e 'ba' -e '}' -e 'd' -e '}' |
+          $(command -v mysql || command -v mariadb) -h 127.0.0.1 --max-allowed-packet=1G -uroot {{name}}
+        # The system schemas stay out: MySQL 9 rejects DROP DATABASE `mysql`,
+        # and grant tables do not belong in a restore across versions anyway.
+        # A server with no databases of its own dumps nothing, one that cannot be
+        # asked fails rather than leave an empty snapshot.
+        export_all: >
+          dbs=$($(command -v mysql || command -v mariadb) -h 127.0.0.1 -uroot -N -e
+          "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN
+          ('mysql','information_schema','performance_schema','sys')") || exit 1;
+          [ -n "$dbs" ] || exit 0;
+          $(command -v mysqldump || command -v mariadb-dump) -h 127.0.0.1 -uroot
+          --single-transaction --quick --no-tablespaces --routines --triggers --events
+          --add-drop-database --set-gtid-purged=OFF --databases $dbs
+        # Dumps taken with --all-databases carry the mysql schema; its section
+        # runs up to the next database's header, which is kept.
+        import_all: >
+          sed -e '/^SET @@GLOBAL.GTID_PURGED/{' -e ':a' -e '/;[[:space:]]*$/!{' -e 'N' -e 'ba' -e '}' -e 'd' -e '}'
+          -e '/^-- Current Database: `mysql`/,/^-- Current Database: /{' -e '/^-- Current Database: `mysql`/d' -e '/^-- Current Database: /!d' -e '}' |
+          $(command -v mysql || command -v mariadb) -h 127.0.0.1 --max-allowed-packet=1G -uroot

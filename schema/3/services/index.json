@@ -624,6 +624,117 @@
       "color": "#b31729"
     },
     {
+      "name": "mailpit",
+      "label": "Mailpit",
+      "default": true,
+      "description": "Mailpit SMTP catcher",
+      "family": "mailpit",
+      "dashboard": "http://localhost:8025",
+      "image": "docker.io/axllent/mailpit:latest",
+      "category": "mail",
+      "icon": "mail",
+      "color": "#00b786"
+    },
+    {
+      "name": "meilisearch",
+      "label": "Meilisearch",
+      "default": true,
+      "description": "Meilisearch search engine",
+      "family": "meilisearch",
+      "dashboard": "http://localhost:7700",
+      "image": "docker.io/getmeili/meilisearch:v1.60",
+      "category": "search",
+      "icon": "search",
+      "color": "#ff5caa"
+    },
+    {
+      "name": "mysql",
+      "label": "MySQL",
+      "default": true,
+      "description": "MySQL database",
+      "family": "mysql",
+      "category": "databases",
+      "icon": "database",
+      "color": "#4479a1",
+      "versions": [
+        {
+          "tag": "9.7",
+          "label": "9.7 LTS",
+          "image": "docker.io/library/mysql:9.7",
+          "host_port": 3306
+        },
+        {
+          "tag": "8.4",
+          "label": "8.4 LTS (default)",
+          "image": "docker.io/library/mysql:8.4",
+          "canonical": true,
+          "host_port": 3306
+        },
+        {
+          "tag": "5.7",
+          "label": "5.7",
+          "image": "docker.io/library/mysql:5.7",
+          "host_port": 3306
+        }
+      ],
+      "default_version": "8.4"
+    },
+    {
+      "name": "postgres",
+      "label": "PostgreSQL",
+      "default": true,
+      "description": "PostgreSQL with PostGIS",
+      "family": "postgres",
+      "category": "databases",
+      "icon": "elephant",
+      "color": "#4169e1",
+      "versions": [
+        {
+          "tag": "18",
+          "label": "18",
+          "image": "docker.io/postgis/postgis:18-3.6-alpine",
+          "host_port": 5432
+        },
+        {
+          "tag": "17",
+          "label": "17",
+          "image": "docker.io/postgis/postgis:17-3.6-alpine",
+          "host_port": 5432
+        },
+        {
+          "tag": "16",
+          "label": "16 (default)",
+          "image": "docker.io/postgis/postgis:16-3.5-alpine",
+          "canonical": true,
+          "host_port": 5432
+        }
+      ],
+      "default_version": "16"
+    },
+    {
+      "name": "redis",
+      "label": "Redis",
+      "default": true,
+      "description": "Redis in-memory store",
+      "family": "redis",
+      "image": "docker.io/library/redis:7-alpine",
+      "category": "cache",
+      "icon": "bolt",
+      "color": "#ff4438"
+    },
+    {
+      "name": "rustfs",
+      "label": "RustFS",
+      "default": true,
+      "description": "RustFS S3-compatible object storage",
+      "family": "rustfs",
+      "dashboard": "http://localhost:9001/rustfs/console/",
+      "image": "docker.io/rustfs/rustfs:latest",
+      "category": "storage",
+      "icon": "storage",
+      "color": "#0196d0"
+    },
+    {
       "name": "spamassassin",
       "label": "SpamAssassin",
       "description": "SpamAssassin scoring backend for the Mailpit catcher",

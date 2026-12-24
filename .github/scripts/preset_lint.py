@@ -19,7 +19,7 @@ HEX_COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
 TEST_DOMAIN = re.compile(r"\.test\b")
 # The fields an index entry repeats from its preset, for the picker to render
 # without fetching every definition.
-INDEX_MIRRORED = ("label", "description", "dashboard", "image", "category", "icon", "color")
+INDEX_MIRRORED = ("label", "default", "description", "dashboard", "image", "category", "icon", "color")
 
 
 def presets(root):
@@ -93,10 +93,12 @@ def test_domains(root):
 
 def floating_data_images(root):
     """A preset that keeps data must not float on latest: a new image can change
-    the data format under it. One with no data_dir may, as the README allows."""
+    the data format under it. One with no data_dir may, as the README allows, and
+    so may one that declares `update_strategy: rolling`, which is lerd's own word
+    for a service that follows its newest image."""
     found = []
     for path, doc in presets(root):
-        if not doc.get("data_dir"):
+        if not doc.get("data_dir") or doc.get("update_strategy") == "rolling":
             continue
         images = [doc.get("image")] + [v.get("image") for v in doc.get("versions") or []]
         for image in filter(None, images):

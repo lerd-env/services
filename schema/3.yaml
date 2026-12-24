@@ -8,6 +8,16 @@
 schema: 3
 since_lerd: "1.39.1"
 
+# The default stack. Every lerd before the one that fetches these from here
+# embeds its own copy, so older trees never need them and never list them.
+introduces:
+  - mailpit
+  - meilisearch
+  - mysql
+  - postgres
+  - redis
+  - rustfs
+
 changes:
   - path: versions
     downgrade: collapse_versions

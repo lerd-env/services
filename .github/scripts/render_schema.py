@@ -34,7 +34,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEGACY = ROOT / "services"
 SCHEMA_DIR = ROOT / "schema"
 
-INDEX_FIELDS = ["name", "label", "description", "family", "dashboard", "image", "category",
+INDEX_FIELDS = ["name", "label", "default", "description", "family", "dashboard", "image", "category",
                 "icon", "color", "admin_for", "admin_rank", "suggest_for", "depends_on",
                 "versions", "default_version", "env_role"]
 
