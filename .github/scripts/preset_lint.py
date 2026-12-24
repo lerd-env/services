@@ -19,7 +19,7 @@ HEX_COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
 TEST_DOMAIN = re.compile(r"\.test\b")
 # The fields an index entry repeats from its preset, for the picker to render
 # without fetching every definition.
-INDEX_MIRRORED = ("label", "description", "dashboard", "image", "category", "icon", "color")
+INDEX_MIRRORED = ("label", "default", "description", "dashboard", "image", "category", "icon", "color")
 
 
 def presets(root):

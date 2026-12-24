@@ -626,6 +626,7 @@
     {
       "name": "mailpit",
       "label": "Mailpit",
+      "default": true,
       "description": "Mailpit SMTP catcher",
       "family": "mailpit",
       "dashboard": "http://localhost:8025",
@@ -637,6 +638,7 @@
     {
       "name": "meilisearch",
       "label": "Meilisearch",
+      "default": true,
       "description": "Meilisearch search engine",
       "family": "meilisearch",
       "dashboard": "http://localhost:7700",
@@ -648,6 +650,7 @@
     {
       "name": "mysql",
       "label": "MySQL",
+      "default": true,
       "description": "MySQL database",
       "family": "mysql",
       "category": "databases",
@@ -679,6 +682,7 @@
     {
       "name": "postgres",
       "label": "PostgreSQL",
+      "default": true,
       "description": "PostgreSQL with PostGIS",
       "family": "postgres",
       "category": "databases",
@@ -710,6 +714,7 @@
     {
       "name": "redis",
       "label": "Redis",
+      "default": true,
       "description": "Redis in-memory store",
       "family": "redis",
       "image": "docker.io/library/redis:7-alpine",
@@ -720,6 +725,7 @@
     {
       "name": "rustfs",
       "label": "RustFS",
+      "default": true,
       "description": "RustFS S3-compatible object storage",
       "family": "rustfs",
       "dashboard": "http://localhost:9001/rustfs/console/",
